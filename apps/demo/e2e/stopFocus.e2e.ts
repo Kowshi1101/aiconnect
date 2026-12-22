@@ -4,7 +4,8 @@
 // screen, the field stays unfocused, so the tap does not open the keyboard. The gateway of a signed in TensorPass
 // account is played and holds each answer until the test lets it go.
 
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect } from '@playwright/test';
+import { test } from './mobileTest.ts';
 import type { Locator, Page } from '@playwright/test';
 import { playGateway, signedIn, SITE_KEY } from './playedGateway.ts';
 
@@ -89,7 +90,7 @@ test.describe('on an iPhone', () => {
   // Phones are emulated in Chromium, whatever browser the device list names.
   test.use({
     userAgent: IPHONE.userAgent, viewport: IPHONE.viewport, deviceScaleFactor: IPHONE.deviceScaleFactor,
-    isMobile: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
+    mobileEmulation: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
   });
 
   test('a tap on Stop leaves the question box unfocused', async ({ page, context }) => {

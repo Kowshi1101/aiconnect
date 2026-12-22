@@ -3,7 +3,8 @@
 // the hint names the key a new line, and the send button sends. The inline chat and the popup share the question
 // box (Composer.tsx). A touch screen is emulated in Chromium with Playwright's phone settings.
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './mobileTest.ts';
 import type { Page } from '@playwright/test';
 
 const MODULES = [
@@ -36,7 +37,7 @@ for (const { module, opener } of MODULES) {
 }
 
 test.describe('on a touch screen', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, mobileEmulation: true });
 
   for (const { module, opener } of MODULES) {
     test(`Return adds a line in the ${module} and the send button sends the question`, async ({ page }) => {

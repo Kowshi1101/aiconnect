@@ -1,15 +1,10 @@
 // What the dictation bar says while the browser has not opened the microphone yet, as while its permission prompt
 // waits for the visitor: nothing listens, so the bar must not say it does. The test holds getUserMedia until it
-// lets it go, then hands the page Chromium's fake microphone.
+// lets it go, then hands the page the browser's test microphone.
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './microphoneTest.ts';
 import type { Page } from '@playwright/test';
-
-// Chromium's fake microphone, granted to the page, for the dictation.
-test.use({
-  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
-  permissions: ['microphone'],
-});
 
 interface HeldMicrophone {
   asked: number;

@@ -4,7 +4,8 @@
 // chat and the search bar, in the five languages with Hebrew and Arabic from right to left, in the connect window,
 // on an iPhone browser that gets two links, on Android, and in the Web Components.
 
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect } from '@playwright/test';
+import { test } from './mobileTest.ts';
 import type { Locator, Page } from '@playwright/test';
 
 const COMPUTER = { width: 1280, height: 800 };
@@ -16,7 +17,7 @@ type Form = 'popup' | 'panel' | 'page' | 'inline' | 'search';
 
 // Phones are emulated in Chromium, whatever browser the device list names.
 const phone = (device: typeof devices['iPhone 15'], userAgent = device.userAgent) => ({
-  userAgent, viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, isMobile: device.isMobile,
+  userAgent, viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, mobileEmulation: device.isMobile,
   hasTouch: device.hasTouch,
 });
 

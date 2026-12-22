@@ -2,7 +2,8 @@
 // every chat module, so the visitor starts over without leaving the chat. On an iPhone, a touch screen, the
 // box stays unfocused, so the tap does not open the phone's keyboard (the rule of useOverlay.ts on open).
 
-import { devices, expect, test } from '@playwright/test';
+import { devices, expect } from '@playwright/test';
+import { test } from './mobileTest.ts';
 import type { Page } from '@playwright/test';
 
 const IPHONE = devices['iPhone 15'];
@@ -38,7 +39,7 @@ test.describe('on an iPhone', () => {
   // Phones are emulated in Chromium, whatever browser the device list names.
   test.use({
     userAgent: IPHONE.userAgent, viewport: IPHONE.viewport, deviceScaleFactor: IPHONE.deviceScaleFactor,
-    isMobile: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
+    mobileEmulation: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
   });
 
   for (const module of ['inline', 'popup']) {

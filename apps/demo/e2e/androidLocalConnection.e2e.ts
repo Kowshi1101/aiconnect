@@ -25,6 +25,8 @@ const PAGE = `${ORIGIN}/?module=inline`;
 const FIRST_PORT = 47760;
 const LINK = { connected: true, providerName: 'Claude', model: 'claude-sonnet-4-5' };
 
+test.skip(({ browserName }) => browserName !== 'chromium', "These tests exercise Chrome's local network access.");
+
 test.use({
   userAgent: PIXEL.userAgent,
   viewport: PIXEL.viewport,
