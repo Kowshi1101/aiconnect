@@ -21,12 +21,11 @@ async function holdMicrophone(page: Page) {
     const opened = new Promise<void>((resolve) => {
       held.open = resolve;
     });
-    const devices = navigator.mediaDevices;
-    const getUserMedia = devices.getUserMedia.bind(devices);
-    devices.getUserMedia = async (constraints) => {
+    const getUserMedia = MediaDevices.prototype.getUserMedia;
+    MediaDevices.prototype.getUserMedia = async function (constraints) {
       held.asked += 1;
       await opened;
-      return getUserMedia(constraints);
+      return getUserMedia.call(this, constraints);
     };
     class PlayedRecognition {
       onend: (() => void) | null = null;

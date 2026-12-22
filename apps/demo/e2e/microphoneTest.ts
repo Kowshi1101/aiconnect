@@ -1,3 +1,5 @@
+// Supply a test microphone for dictation without prompting for access to a real device.
+
 import { test as base } from './mobileTest.ts';
 
 export const test = base.extend({

@@ -1,7 +1,7 @@
 // The Return key of the question box. On a computer Enter sends the question, Shift and Enter add a line, and the
 // keyboard's hint names the key Send. On a touch screen the keyboard works as in a messaging app: Return adds a line,
 // the hint names the key a new line, and the send button sends. The inline chat and the popup share the question
-// box (Composer.tsx). A touch screen is emulated in Chromium with Playwright's phone settings.
+// box (Composer.tsx). A touch screen is emulated with Playwright's phone settings.
 
 import { expect } from '@playwright/test';
 import { test } from './mobileTest.ts';

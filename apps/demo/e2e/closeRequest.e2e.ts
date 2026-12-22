@@ -116,10 +116,9 @@ async function recordMicrophone(page: Page) {
   await page.addInitScript(() => {
     const watched = window as unknown as MicrophoneWindow;
     watched.microphoneTracks = [];
-    const devices = navigator.mediaDevices;
-    const open = devices.getUserMedia.bind(devices);
-    devices.getUserMedia = async (constraints) => {
-      const stream = await open(constraints);
+    const open = MediaDevices.prototype.getUserMedia;
+    MediaDevices.prototype.getUserMedia = async function (constraints) {
+      const stream = await open.call(this, constraints);
       watched.microphoneTracks.push(...stream.getTracks());
       return stream;
     };

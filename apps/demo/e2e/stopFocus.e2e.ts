@@ -5,9 +5,10 @@
 // account is played and holds each answer until the test lets it go.
 
 import { devices, expect } from '@playwright/test';
-import { test } from './mobileTest.ts';
+import { phone, test } from './mobileTest.ts';
 import type { Locator, Page } from '@playwright/test';
 import { playGateway, signedIn, SITE_KEY } from './playedGateway.ts';
+import { pressTab } from './keyboard.ts';
 
 const IPHONE = devices['iPhone 15'];
 
@@ -17,7 +18,7 @@ async function askThenTabToStop(page: Page, field: Locator, question: string) {
   await field.press('Enter');
   const stop = page.getByRole('button', { name: 'Stop' });
   await expect(stop).toBeVisible();
-  await page.keyboard.press('Tab');
+  await pressTab(page);
   await expect(stop).toBeFocused();
 }
 
@@ -87,11 +88,7 @@ test('Stop inside the shadow root of <aiconnect-chat> hands the focus to its que
 });
 
 test.describe('on an iPhone', () => {
-  // Phones are emulated in Chromium, whatever browser the device list names.
-  test.use({
-    userAgent: IPHONE.userAgent, viewport: IPHONE.viewport, deviceScaleFactor: IPHONE.deviceScaleFactor,
-    mobileEmulation: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
-  });
+  test.use(phone(IPHONE));
 
   test('a tap on Stop leaves the question box unfocused', async ({ page, context }) => {
     await playGateway(context, { active: true, hold: true });

@@ -8,9 +8,9 @@
 // method took, so a dispatched press cannot show what Safari does there.
 
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'IME events use Chromium DevTools.');
-import type { Page } from '@playwright/test';
 
 const KEYS = {
   Enter: { code: 'Enter', windowsVirtualKeyCode: 13 },

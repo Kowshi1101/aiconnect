@@ -1,4 +1,4 @@
-// The dictation under forced colours, such as Windows High Contrast, read in Chromium's computed styles with forced
+// The dictation under forced colours, such as Windows High Contrast, read in the browser's computed styles with forced
 // colours emulated. Forced colours give every background the canvas colour, so the waveform bars keep a system colour
 // of their own and the listening box turns its edge to the system's colour for a selected item (dictation.css), in
 // the inline chat and in the search bar. Reading the computed style catches a later rule that wins in the cascade.

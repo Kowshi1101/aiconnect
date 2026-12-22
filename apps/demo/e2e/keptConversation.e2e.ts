@@ -5,7 +5,7 @@
 // page, New chat forgets the conversation, and two chats of one page each keep their own.
 
 import { devices, expect } from '@playwright/test';
-import { test } from './mobileTest.ts';
+import { phone, test } from './mobileTest.ts';
 import type { Locator, Page } from '@playwright/test';
 
 const IPHONE = devices['iPhone 15'];
@@ -103,11 +103,7 @@ test('the inline chat and the popup of one page, with the same instructions, eac
   });
 
 test.describe('on an iPhone', () => {
-  // Phones are emulated in Chromium, whatever browser the device list names.
-  test.use({
-    userAgent: IPHONE.userAgent, viewport: IPHONE.viewport, deviceScaleFactor: IPHONE.deviceScaleFactor,
-    mobileEmulation: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
-  });
+  test.use(phone(IPHONE));
 
   test('the popup stays closed on the next page, with the conversation there once opened', async ({ page }) => {
     await playWallet(page);

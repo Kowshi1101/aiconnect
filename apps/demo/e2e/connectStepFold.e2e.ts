@@ -7,7 +7,7 @@
 // the page's first frame loads the page without its web fonts, so the module alone can move them.
 
 import { devices, expect } from '@playwright/test';
-import { test } from './mobileTest.ts';
+import { phone, test } from './mobileTest.ts';
 import type { Locator, Page } from '@playwright/test';
 
 const IPHONE = devices['iPhone 15'];
@@ -41,11 +41,12 @@ async function expectStepInView(module: Locator, buttons: string[]) {
 for (const viewport of LAPTOPS) {
   for (const form of ['popup', 'panel', 'page', 'inline'] as const) {
     test(`${form} at ${viewport.width} by ${viewport.height}: the connect buttons show without scrolling`, async ({
-      page,
+      browserName, page,
     }) => {
       await page.setViewportSize(viewport);
       const module = await openModule(page, form);
-      await expectStepInView(module, ['Add to Chrome', 'Sign in with OpenRouter']);
+      const browser = { chromium: 'Chrome', firefox: 'Firefox', webkit: 'Safari' }[browserName];
+      await expectStepInView(module, [`Add to ${browser}`, 'Sign in with OpenRouter']);
       await expect(module.locator('.aic-suggestion').first()).toBeVisible();
     });
   }
@@ -82,11 +83,7 @@ test('the suggested questions never move once they show', async ({ page }) => {
 });
 
 test.describe('on an iPhone', () => {
-  // Phones are emulated in Chromium, whatever browser the device list names.
-  test.use({
-    userAgent: IPHONE.userAgent, viewport: IPHONE.viewport, deviceScaleFactor: IPHONE.deviceScaleFactor,
-    mobileEmulation: IPHONE.isMobile, hasTouch: IPHONE.hasTouch,
-  });
+  test.use(phone(IPHONE));
 
   test('the popup shows the app and the sign in without scrolling', async ({ page }) => {
     const module = await openModule(page, 'popup', true);
