@@ -95,7 +95,8 @@ test.describe('dictation', () => {
           setTimeout(() => this.onresult?.({ results }));
         }
         stop() {
-          setTimeout(() => this.onend?.());
+          // Keep transcription pending until the test has observed the disabled Done button.
+          Object.assign(window, { finishTranscription: () => this.onend?.() });
         }
         abort() {
           setTimeout(() => this.onend?.());
@@ -121,7 +122,11 @@ test.describe('dictation', () => {
 
       await dictate.click();
       await expect(page.locator('.aic-dictation-words')).toHaveText('A calm book');
-      await pressFromKeyboard(page.getByRole('button', { name: 'Done' }));
+      const done = page.getByRole('button', { name: 'Done' });
+      await pressFromKeyboard(done);
+      await expect(done).toBeDisabled();
+      await expect(done).toBeFocused();
+      await page.evaluate(() => (window as unknown as { finishTranscription: () => void }).finishTranscription());
       await expect(page.locator(field)).toHaveValue('A calm book');
       await expect(page.locator(field)).toBeFocused();
     });
