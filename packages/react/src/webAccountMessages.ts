@@ -85,7 +85,8 @@ const en: WebAccountMessages = {
     failed: 'TensorPass did not send its plans. Try again.',
   },
   free: {
-    intro: 'This site answers your first questions for free. No sign in needed.',
+    intro: 'This site gives you 3 free answers every 24 hours, with no sign in. Free AI models write them, and their '
+      + 'providers may use your question for training.',
     left: '{count} free answers left on this site',
     leftOne: '1 free answer left on this site',
     title: 'Keep the conversation going',
@@ -132,7 +133,8 @@ const fr: WebAccountMessages = {
     failed: 'TensorPass n\'a pas envoyé ses abonnements. Réessayez.',
   },
   free: {
-    intro: 'Ce site répond gratuitement à vos premières questions, sans connexion.',
+    intro: 'Ce site vous offre 3 réponses gratuites toutes les 24 heures, sans connexion. Des modèles d\'IA gratuits '
+      + 'les rédigent, et leurs fournisseurs peuvent se servir de votre question pour l\'entraînement.',
     left: 'Encore {count} réponses gratuites sur ce site',
     leftOne: 'Encore 1 réponse gratuite sur ce site',
     title: 'Continuez la conversation',
@@ -179,7 +181,8 @@ const he: WebAccountMessages = {
     failed: 'TensorPass לא שלח את המנויים. נסו שוב.',
   },
   free: {
-    intro: 'האתר הזה עונה בחינם על השאלות הראשונות שלכם, בלי להתחבר.',
+    intro: 'האתר הזה נותן לכם 3 תשובות חינמיות בכל 24 שעות, בלי להתחבר. מודלים חינמיים של בינה מלאכותית כותבים אותן, '
+      + 'והספקים שלהם עשויים להשתמש בשאלה שלכם לאימון.',
     left: 'נותרו {count} תשובות חינמיות באתר הזה',
     leftOne: 'נותרה תשובה חינמית אחת באתר הזה',
     title: 'המשיכו את השיחה',
@@ -224,7 +227,8 @@ const ar: WebAccountMessages = {
     failed: 'لم يرسل TensorPass اشتراكاته. أعد المحاولة.',
   },
   free: {
-    intro: 'يجيب هذا الموقع مجانًا عن أسئلتك الأولى، دون تسجيل الدخول.',
+    intro: 'يمنحك هذا الموقع 3 إجابات مجانية كل 24 ساعة، دون تسجيل الدخول. تكتبها نماذج ذكاء اصطناعي مجانية، وقد '
+      + 'يستخدم مزوّدوها سؤالك في التدريب.',
     left: 'تبقّى لك {count} من الإجابات المجانية على هذا الموقع',
     leftOne: 'تبقّت لك إجابة مجانية واحدة على هذا الموقع',
     title: 'تابع المحادثة',
@@ -268,7 +272,7 @@ const zh: WebAccountMessages = {
     failed: 'TensorPass 没有发送订阅信息。请重试。',
   },
   free: {
-    intro: '本网站免费回答你的前几个问题，无需登录。',
+    intro: '本网站每 24 小时为你提供 3 个免费回答，无需登录。回答由免费的 AI 模型撰写，其提供商可能会将你的问题用于训练。',
     left: '本网站还剩 {count} 个免费回答',
     leftOne: '本网站还剩 1 个免费回答',
     title: '继续这段对话',
