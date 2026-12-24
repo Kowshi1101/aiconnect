@@ -425,7 +425,7 @@ Each protocol lists the fields of a request it honours and the fields it ignores
 
 ## WordPress and Shopify
 
-The WordPress plugin in `integrations/wordpress` adds the chat as a block and a shortcode, and serves the site's published posts and pages as an MCP server, so the visitor's model searches the site before it answers. It needs WordPress 6.5 or later with PHP 8.1. The plugin is not in the WordPress plugin directory yet; `integrations/wordpress/scripts/package.sh` builds its zip. See the [WordPress quickstart](https://tensorpass.app/docs/quickstart/wordpress).
+The WordPress plugin in `integrations/wordpress` adds the chat as a block and a shortcode, and serves the site's published posts and pages as an MCP server, so the visitor's model searches the site before it answers. It needs WordPress 6.5 or later with PHP 8.1. The plugin is not in the WordPress plugin directory yet. Each [GitHub Release](https://github.com/tensorpass/aiconnect/releases) after 0.1.27 carries it as `aiconnect.zip`, to upload in WordPress under Plugins, Add New, and `integrations/wordpress/scripts/package.sh` builds the same file. See the [WordPress quickstart](https://tensorpass.app/docs/quickstart/wordpress).
 
 On Shopify, AI Connect comes as an app with a theme app extension: the merchant switches on the chat in the theme editor, and the app serves the store's catalog as an MCP server on the store's own domain. The app is not on the Shopify App Store yet. See the [Shopify quickstart](https://tensorpass.app/docs/quickstart/shopify).
 
