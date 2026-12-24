@@ -1,98 +1,80 @@
+// The five modules and the page of the Web Components, read by axe against the WCAG 2.2 AA rules it can check, in the
+// light and the dark theme, in English and in Hebrew. Each module is read with answers on the page and with the
+// invitation to sign in that follows the last free answer.
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { asVisitorBrowser, playFreeAnswers, SITE_KEY } from './playedGateway.ts';
 
-const MODULES = ['panel', 'popup', 'inline', 'page', 'search'] as const;
-const THEMES = ['light', 'dark'] as const;
-const LANGUAGES = ['en', 'he'] as const;
+const THEMES = ['light', 'dark'];
+const LANGUAGES = ['en', 'he'];
+const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-const CHROME =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+// The free answers the played gateway gives, each asked for in turn.
+const FREE_ANSWERS = 3;
 
-async function askQuestion(page: Page, module: typeof MODULES[number]) {
-  if (module === 'search') {
-    await page.getByRole('searchbox').first().fill('A calm book');
-  } else {
-    await page.getByRole('textbox').first().fill('A calm book');
-  }
+const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
+  + 'Chrome/143.0.0.0 Safari/537.36';
 
-  await page.locator('button[type="submit"]').last().click();
+// Each chat module, with the button that opens it where it starts closed.
+const CHATS = [
+  { module: 'panel', opener: '.aic-launcher' },
+  { module: 'popup', opener: '.aic-fab' },
+  { module: 'page', opener: '.aic-launcher' },
+  { module: 'inline', opener: null },
+];
 
-  await expect(page.locator('.aic-answer').last()).toContainText('Try Piranesi.');
+const LOOKS = THEMES.flatMap((theme) => LANGUAGES.map((lang) => ({ theme, lang })));
+
+async function expectNoViolation(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze();
+  expect(violations).toEqual([]);
 }
 
-async function checkAccessibility(page: Page, label: string) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-
-  expect(results.violations, `${label}: accessibility violations`).toEqual([]);
-}
-
-
-test.describe('WCAG 2.2 AA accessibility', () => {
+test.describe('a visitor with the free answers', () => {
   test.use({ userAgent: CHROME });
 
-  for (const module of MODULES) {
-    for (const theme of THEMES) {
-      for (const lang of LANGUAGES) {
-        test(`${module} - ${theme} - ${lang}`, async ({ page, context }) => {
-          await playFreeAnswers(context, { left: 3 });
-          await asVisitorBrowser(page);
-
-          await page.goto(
-            `/?module=${module}&siteKey=${SITE_KEY}&theme=${theme}&lang=${lang}`,
-          );
-
-          const opener = {
-            popup: '.aic-fab',
-            panel: '.aic-launcher',
-            page: '.aic-launcher',
-            inline: null,
-            search: null,
-          }[module];
-
-          if (opener) {
-            await page.locator(opener).click();
-          }
-
-          if (module !== 'search') {
-            const moduleLocator = page.locator(`.aic-${module}`);
-            await moduleLocator.evaluate((element) =>
-              Promise.all(
-                element.getAnimations().map((animation) => animation.finished),
-              ),
-            );
-          }
-
-          if (module === 'search') {
-            await askQuestion(page, module);
-            await expect(
-              page.locator('.aic-search-result .aic-answer'),
-            ).toContainText('Try Piranesi.');
-          } else {
-            await askQuestion(page, module);
-            await askQuestion(page, module);
-            await askQuestion(page, module);
-
-            await expect(page.locator('.aic-answer')).toHaveCount(3);
-            await expect(page.locator('.aic-invite')).toBeVisible();
-          }
-
-          await checkAccessibility(page, `${module}-${theme}-${lang}`);
-        });
-      }
-    }
-  }
-
-  for (const theme of THEMES) {
-    for (const lang of LANGUAGES) {
-      test(`elements - ${theme} - ${lang}`, async ({ page }) => {
-        await page.goto(`/elements.html?theme=${theme}&lang=${lang}`);
-        await checkAccessibility(page, `elements-${theme}-${lang}`);
+  for (const { theme, lang } of LOOKS) {
+    for (const { module, opener } of CHATS) {
+      test(`the ${module} module, ${theme}, ${lang}`, async ({ page, context }) => {
+        await playFreeAnswers(context, { left: FREE_ANSWERS });
+        await asVisitorBrowser(page);
+        await page.goto(`/?module=${module}&siteKey=${SITE_KEY}&theme=${theme}&lang=${lang}`);
+        if (opener) {
+          await page.locator(opener).click();
+        }
+        const chat = page.locator(`.aic-${module}`);
+        // Axe would read the half drawn colours of a module that is still opening.
+        await chat.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+        for (let asked = 1; asked <= FREE_ANSWERS; asked += 1) {
+          await chat.getByRole('textbox').fill('A calm book');
+          await chat.locator('button[type="submit"]').click();
+          await expect(chat.locator('.aic-answer')).toHaveCount(asked);
+          await expect(chat.locator('.aic-answer').last()).toContainText('Try Piranesi.');
+        }
+        await expect(chat.locator('.aic-invite')).toBeVisible();
+        await expectNoViolation(page);
       });
     }
+
+    test(`the search module, ${theme}, ${lang}`, async ({ page, context }) => {
+      await playFreeAnswers(context, { left: FREE_ANSWERS });
+      await asVisitorBrowser(page);
+      await page.goto(`/?module=search&siteKey=${SITE_KEY}&theme=${theme}&lang=${lang}`);
+      const field = page.locator('.aic-search-input');
+      await field.fill('A calm book');
+      await field.press('Enter');
+      await expect(page.locator('.aic-search-result .aic-answer')).toContainText('Try Piranesi.');
+      await expectNoViolation(page);
+    });
   }
 });
+
+for (const { theme, lang } of LOOKS) {
+  test(`the page of the Web Components, ${theme}, ${lang}`, async ({ page }) => {
+    await page.goto(`/elements.html?theme=${theme}&lang=${lang}`);
+    await expect(page.locator('.aic-search-input').first()).toBeVisible();
+    await expectNoViolation(page);
+  });
+}
