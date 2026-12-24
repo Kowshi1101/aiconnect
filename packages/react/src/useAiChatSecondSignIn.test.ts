@@ -3,13 +3,18 @@
 // state `signingIn` of that sign in counted as the end of the sign in that answered, so the chat of a site's own
 // interface started again at once and forgot what the tab kept, even when the visitor cancelled. A sign in that
 // replaces the one that answered, a sign out during the second sign in, and a sign out that leaves the page checking
-// the wallet still start the chat again.
+// the wallet still start the chat again. With AI Wallet installed and the site not connected in it, the core's own
+// client shows the second sign in too (`sourceState`, client.ts of the core), and a cancelled one leaves the chat.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import type { AiConnect, ChatRequest, ConnectionState, ProviderSession } from '@tensorpass/aiconnect';
 import type { UseAiChatOptions } from './useAiChat.ts';
 import { bookSession, cells, connect, runCleanups, useAiChat } from './chatHook.testing.ts';
+import { AiConnect as CoreAiConnect } from '../../core/src/client.ts';
+import type { WalletProvider } from '../../core/src/walletProvider.ts';
+import { WEB_ACCOUNT_KEY } from '../../core/src/webAccounts/webAccountStore.ts';
 
 // A page's tab, whose sessionStorage the test reads in the map it returns.
 function openTab(t: { after: (cleanup: () => void) => void }): Map<string, string> {
@@ -159,3 +164,76 @@ test('a sign out that leaves the page checking the wallet starts the chat again 
   assert.deepEqual(useRenderedChat(options).turns, []);
   assert.equal(tab.size, 0);
 });
+
+// A page with AI Wallet installed and the site not connected in it, where an OpenRouter account signed in on an earlier
+// visit answers through the core's own client (client.ts of the core). OpenRouter's catalog and chat are played, the
+// chat answering each question with the next of `answers`, and the popup of a sign in stays open until the visitor
+// cancels it.
+async function besideDisconnectedWallet(t: TestContext, ...answers: string[]) {
+  const tab = openTab(t);
+  const site = new Map([[WEB_ACCOUNT_KEY, JSON.stringify({ account: 'openrouter', key: 'sk-or-1' })]]);
+  const localStorage = {
+    getItem: (key: string) => site.get(key) ?? null,
+    setItem: (key: string, value: string) => void site.set(key, value),
+    removeItem: (key: string) => void site.delete(key),
+  };
+  const events = new EventTarget();
+  Object.assign(window, {
+    localStorage,
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events),
+    open: () => ({ close: () => undefined, closed: false, location: { href: '' } }),
+  });
+  const wallet: WalletProvider = {
+    isAIWallet: true, host: 'extension', onLink: () => () => undefined, request: async () => ({ connected: false }),
+  };
+  const page = {
+    location: { href: 'https://shop.example/', origin: 'https://shop.example' },
+    localStorage, sessionStorage: window.sessionStorage, aiwallet: wallet,
+  };
+  for (const [name, value] of Object.entries(page)) {
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  }
+  t.after(() => Object.keys(page).forEach((name) => Reflect.deleteProperty(globalThis, name)));
+  const requests: { messages: { role: string; content: unknown }[] }[] = [];
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(input).endsWith('/chat/completions')) {
+      return Response.json({ data: { architecture: { input_modalities: ['text'] } } });
+    }
+    requests.push(JSON.parse(String(init?.body)) as (typeof requests)[number]);
+    const delta = { content: answers[requests.length - 1] ?? 'More' };
+    return new Response(`data: ${JSON.stringify({ choices: [{ delta, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`,
+      { headers: { 'content-type': 'text/event-stream' } });
+  });
+  connect(bookSession().session);
+  const client = new CoreAiConnect();
+  const state = await client.settledState();
+  Object.assign(cells.context as object, { client, state });
+  return { tab, client, requests };
+}
+
+test('with the wallet installed and the site not connected in it, a second sign in the visitor cancels leaves the chat',
+  async (t) => {
+    const { tab, client, requests } = await besideDisconnectedWallet(t, 'Noted.', 'Your file is 4411.');
+    assert.equal(client.state.status === 'connected' && client.state.account, 'openrouter');
+    useRenderedChat(options);
+    await settle();
+    await useRenderedChat(options).send('My file number is 4411');
+    useRenderedChat(options);
+    await settle();
+    // A sign in left waiting keeps its timer, and the test runner with it, so the test ends it while the page is there.
+    try {
+      await client.signIn('openrouter');
+      assert.equal(useRenderedChat(options).turns.length, 1, 'the chat shows its turn while the sign in runs');
+      client.cancelSignIn();
+      assert.equal(useRenderedChat(options).turns.length, 1, 'the cancelled sign in leaves the chat');
+      assert.equal(keptSignIns(tab).length, 1, 'the tab keeps the conversation for its sign in');
+      await settle();
+      await useRenderedChat(options).send('Which file?');
+      assert.deepEqual(requests[1].messages.filter(({ role }) => role === 'user').map(({ content }) => content),
+        ['My file number is 4411', 'Which file?']);
+    } finally {
+      client.cancelSignIn();
+    }
+  });
