@@ -706,7 +706,7 @@ export function Site({ client }: { client: AiConnect }) {
 }
 ```
 
-Dictation follows the built in `locale`, so on a page in another language it still listens for English (#354). A page that turns on `attachments` there can keep the microphone off with `attachments={{ voice: false }}`.
+Dictation listens in the language of the page's `<html lang>` when it is none of the five, so set it to yours, such as `am` or `pt-BR`. Without a region, dictation takes the one of the visitor's browser languages, else the language's most common one. Where the visitor's browser does not recognize your language, keep the microphone off with `attachments={{ voice: false }}`.
 
 ## Failures the visitor reads
 
