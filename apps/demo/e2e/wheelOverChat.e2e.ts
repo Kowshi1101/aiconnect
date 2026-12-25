@@ -55,6 +55,8 @@ async function wheelUpFromBottom(page: Page, box: Locator) {
 }
 
 async function expectPageMoves(page: Page, box: Locator) {
+  await expect.poll(() => scrolls(box)).toBe(false);
+  await expect(box).toHaveCSS('overscroll-behavior-y', 'auto');
   const bottom = await wheelUpFromBottom(page, box);
   await expect.poll(() => scrollY(page), { message: 'the wheel moves the page up' }).toBeLessThan(bottom);
 }
@@ -62,6 +64,7 @@ async function expectPageMoves(page: Page, box: Locator) {
 // The box at its own start, so the wheel up has only the page left to move. A page that moves does so within the half
 // second.
 async function expectPageStays(page: Page, box: Locator) {
+  await expect(box).toHaveCSS('overscroll-behavior-y', 'contain');
   await box.evaluate((element) => {
     element.scrollTop = 0;
   });
@@ -71,12 +74,15 @@ async function expectPageStays(page: Page, box: Locator) {
 }
 
 test('the wheel over the empty conversation moves the page', async ({ page }) => {
+  // A late connection card could turn the empty log into a scrolling one. Use the connected wallet.
+  await playWallet(page);
   const { log } = await openChat(page);
   expect(await scrolls(log)).toBe(false);
   await expectPageMoves(page, log);
 });
 
 test('the wheel over a question box of one line moves the page', async ({ page }) => {
+  await playWallet(page);
   const { field } = await openChat(page);
   await expectPageMoves(page, field);
 });
@@ -89,7 +95,6 @@ test('the wheel at the end of a long conversation leaves the page, until New cha
   await expect(chat.locator('.aic-answer')).toContainText('Line 60');
   expect(await scrolls(log)).toBe(true);
   await expectPageStays(page, log);
-  await expect(log).toHaveCSS('overscroll-behavior-y', 'contain');
 
   await chat.getByRole('button', { name: 'New chat' }).click();
   await expect(chat.locator('.aic-turn')).toHaveCount(0);
@@ -102,7 +107,6 @@ test('the wheel at the end of a long question leaves the page, until the questio
   await field.fill(LONG_TEXT);
   expect(await scrolls(field)).toBe(true);
   await expectPageStays(page, field);
-  await expect(field).toHaveCSS('overscroll-behavior-y', 'contain');
 
   await field.press('Enter');
   await expect(field).toHaveValue('');

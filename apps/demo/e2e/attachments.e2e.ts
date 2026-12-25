@@ -84,12 +84,19 @@ test('a cover pasted into the question reaches the gateway as an image', async (
     await field(page).press('ControlOrMeta+v');
   } else {
     // The other engines cannot grant both clipboard permissions. Exercise the same paste handler with a file.
-    await field(page).evaluate(async (input, url) => {
+    await field(page).focus();
+    const handled = await field(page).evaluate(async (input, url) => {
       const png = await (await fetch(url)).blob();
       const clipboardData = new DataTransfer();
       clipboardData.items.add(new File([png], 'cover.png', { type: 'image/png' }));
-      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+      const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true });
+      // Firefox may copy or discard the supplied DataTransfer when constructing a synthetic ClipboardEvent.
+      // Keep the real DataTransfer with the file on the event read by React's paste handler.
+      Object.defineProperty(paste, 'clipboardData', { value: clipboardData });
+      input.dispatchEvent(paste);
+      return { files: paste.clipboardData!.files.length, prevented: paste.defaultPrevented };
     }, url);
+    expect(handled).toEqual({ files: 1, prevented: true });
   }
   await expect(page.getByRole('list', { name: 'Attach files' })).toBeVisible();
   const question = 'Describe the pasted cover.';

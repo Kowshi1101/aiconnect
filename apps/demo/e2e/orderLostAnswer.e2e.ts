@@ -20,13 +20,23 @@ const UNKNOWN = 'I cannot tell whether your order went through.';
 const FAILED = 'Your order failed. Shall I order it again?';
 
 // The shop's MCP server in place of the demo's, whose order waits for `place`.
-async function serveShop(context: BrowserContext) {
+async function serveShop(context: BrowserContext, origin: string) {
   let place = () => {};
   const held = new Promise<void>((resolve) => {
     place = resolve;
   });
   const orders = { received: 0, placed: 0 };
   const http = createServer(async (request, response) => {
+    // The fixture has its own port; allow MCP requests from this test's demo page only.
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers',
+      'content-type, mcp-protocol-version, mcp-session-id, last-event-id');
+    response.setHeader('Access-Control-Expose-Headers', 'mcp-session-id, mcp-protocol-version');
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204).end();
+      return;
+    }
     if (request.method !== 'POST') {
       response.writeHead(405).end();
       return;
@@ -46,7 +56,15 @@ async function serveShop(context: BrowserContext) {
   http.listen(0, '127.0.0.1');
   await once(http, 'listening');
   const url = `http://127.0.0.1:${(http.address() as AddressInfo).port}/mcp`;
-  await context.route('**/api/mcp', (route) => route.continue({ url }));
+  // Point the inline element at the fixture before its script runs. The browser makes the actual HTTP request
+  // (and cancels it on reload), rather than an intercepted request whose URL is rewritten to another origin.
+  await context.route('**/elements.html', async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const inline = '<aiconnect-chat variant="inline" mcp="/api/mcp"';
+    expect(body).toContain(inline);
+    await route.fulfill({ response, body: body.replace(inline, `<aiconnect-chat variant="inline" mcp="${url}"`) });
+  });
   const close = () => {
     http.closeAllConnections();
     http.close();
@@ -92,9 +110,9 @@ async function ask(chat: Locator, question: string) {
 }
 
 test('an order placed after the visitor left the page reads as unknown on the next page, not as failed', async ({
-  page, context,
+  page, context, baseURL,
 }) => {
-  const shop = await serveShop(context);
+  const shop = await serveShop(context, new URL(baseURL!).origin);
   try {
     await playWallet(page);
     await page.goto('/elements.html');
