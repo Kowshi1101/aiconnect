@@ -10,6 +10,8 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { CORS } from './playedGateway.ts';
 
+test.skip(({ browserName }) => browserName !== 'chromium', 'Needs Chromium headless mode with back-forward cache.');
+
 test.use({ channel: 'chromium', launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] } });
 
 const KEYS = ['sk-or-v1-A', 'sk-or-v1-B'];
