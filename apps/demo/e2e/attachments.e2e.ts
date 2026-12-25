@@ -70,14 +70,27 @@ test('a dropped cover reaches the gateway as an image', async ({ page }) => {
   await expectCover(page, await send(question), question);
 });
 
-test('a cover pasted into the question reaches the gateway as an image', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('a cover pasted into the question reaches the gateway as an image', async ({ browserName, page, context }) => {
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
   const send = await openChat(page);
-  await page.evaluate(async (url) => {
-    const png = await (await fetch(url)).blob();
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-  }, await cover(page));
-  await field(page).press('ControlOrMeta+v');
+  const url = await cover(page);
+  if (browserName === 'chromium') {
+    await page.evaluate(async (url) => {
+      const png = await (await fetch(url)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    }, url);
+    await field(page).press('ControlOrMeta+v');
+  } else {
+    // The other engines cannot grant both clipboard permissions. Exercise the same paste handler with a file.
+    await field(page).evaluate(async (input, url) => {
+      const png = await (await fetch(url)).blob();
+      const clipboardData = new DataTransfer();
+      clipboardData.items.add(new File([png], 'cover.png', { type: 'image/png' }));
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, url);
+  }
   await expect(page.getByRole('list', { name: 'Attach files' })).toBeVisible();
   const question = 'Describe the pasted cover.';
   await expectCover(page, await send(question), question);
