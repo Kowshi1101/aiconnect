@@ -138,7 +138,12 @@ Read the project's `package.json`. If it depends on `openai`, `@anthropic-ai/sdk
          ))}
          {error ? <p role="alert">{error}</p> : null}
          <form onSubmit={ask}>
-           <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question" />
+           <input
+             aria-label="Your question"
+             value={question}
+             onChange={(event) => setQuestion(event.target.value)}
+             placeholder="Ask a question"
+           />
            {busy ? <button type="button" onClick={stop}>Stop</button> : <button type="submit">Send</button>}
          </form>
        </section>
