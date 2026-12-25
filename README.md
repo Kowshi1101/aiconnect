@@ -36,6 +36,14 @@ One script tag that carries the key and one element then add a chat to any page,
 
 `mcp` is the address of your MCP server. Leave it out for a chat that does not read your site's data, since an address with no MCP server behind it fails every question.
 
+Explore, the TensorPass app's list of suggested sites, lists your site once your domain states the key. Publish this line in `https://<domain>/.well-known/tensorpass-site.txt`, which is `public/.well-known/tensorpass-site.txt` in most stacks, or in a TXT record named `_tensorpass.<domain>`:
+
+```text
+tensorpass-key=tpk_...
+```
+
+Until TensorPass finds the line, the key's page at https://plan.tensorpass.app/sites shows the tag Waiting for the domain. [The site key](#the-site-key) gives the check.
+
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/tensorpass/aiconnect/tree/main/examples/web-components?file=index.html)
 
 The [example in `examples/web-components`](examples/web-components) runs this chat on a bookshop page with its own MCP server, in your browser on StackBlitz. AI Wallet reaches the preview when you open it in its own tab.
@@ -72,7 +80,7 @@ The key works on `https://<domain>` and on `http://localhost` and `http://127.0.
 | Web Components | none | `data-site-key="tpk_..."` on the script tag, or `site-key` on the element |
 | WordPress, Shopify | none | the Site key setting of the plugin or of the app embed |
 
-Set the same variable in your host's environment for production builds. Then publish the key on your domain, so Explore lists the site: the line `tensorpass-key=<key>` in `https://<domain>/.well-known/tensorpass-site.txt`, or in a TXT record named `_tensorpass.<domain>`.
+Set the same variable in your host's environment for production builds. Then publish the line `tensorpass-key=<key>` on your domain so that Explore lists the site. The line goes in `https://<domain>/.well-known/tensorpass-site.txt` or in a TXT record named `_tensorpass.<domain>`. Once the site is deployed, `curl https://<domain>/.well-known/tensorpass-site.txt` or `dig TXT _tensorpass.<domain> +short` prints the line. TensorPass looks for it when a page loads the client with the key on `https://<domain>`, and it looks at most once every 10 minutes for a key. Until it finds the line, the key's page at https://plan.tensorpass.app/sites shows the tag Waiting for the domain.
 
 ## What AI Connect is
 
@@ -479,7 +487,7 @@ The `integrations/claude-code/skills` folder holds five [Agent Skills](https://a
 
 | Skill | Use it to |
 | --- | --- |
-| `aiconnect-integrate` | Add AI Connect to a React, Next.js or JavaScript site, from the provider and the site key to the chat |
+| `aiconnect-integrate` | Add AI Connect to a React, Next.js or JavaScript site, from the provider, the site key and its line for Explore to the chat |
 | `aiconnect-mcp-tools` | Turn a site's server, API or OpenAPI file into MCP tools a model uses well, and check them with a script |
 | `aiconnect-rag-chatbot` | Build a chatbot that answers from the site's own pages: a search index, the MCP server and the chat |
 | `aiconnect-hardening` | Guard a chat against prompt injection and leaks, and pen test it in English, French, Hebrew, Arabic and Chinese |
