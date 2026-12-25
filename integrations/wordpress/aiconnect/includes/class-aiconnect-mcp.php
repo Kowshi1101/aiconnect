@@ -241,7 +241,9 @@ final class AIConnect_Mcp {
 	 * @param string $query The visitor's model's query.
 	 */
 	private static function query_words( string $query ): array {
-		$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( $query ), -1, PREG_SPLIT_NO_EMPTY );
+		// A word keeps its combining marks (\p{M}). Burmese, Hindi, Bengali, Tamil and Thai write their vowels as marks,
+		// and Arabic and Hebrew their short vowels, so a split at each mark would cut every word into pieces.
+		$words = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower( $query ), -1, PREG_SPLIT_NO_EMPTY );
 		$kept  = array_filter(
 			array_unique( false === $words ? array() : $words ),
 			fn( string $word ) => mb_strlen( $word ) >= self::MIN_WORD
@@ -346,7 +348,8 @@ final class AIConnect_Mcp {
 	private static function summary( WP_Post $post ): array {
 		return array(
 			'id'      => $post->ID,
-			'title'   => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
+			// get_the_title() turns a straight apostrophe into the entity &#8217;, which wp_specialchars_decode() leaves.
+			'title'   => html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 			'url'     => get_permalink( $post ),
 			'date'    => get_post_time( 'Y-m-d', true, $post ),
 			'excerpt' => wp_trim_words( self::plain_text( self::shown_excerpt( $post ) ), self::EXCERPT_WORDS, '…' ),

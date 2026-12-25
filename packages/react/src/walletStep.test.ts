@@ -46,16 +46,16 @@ test('Safari on an iPhone gets the app, and another browser hands the page to Sa
   assert.deepEqual(safari.links.map(({ label, marks }) => [label, marks]), [['Get the TensorPass app', false]]);
   const other = walletStep({ kind: 'iphoneBrowser', safariUrl: 'x-safari-https://shop.example/', appUrl: APP_URL },
     en);
-  assert.equal(other.title, 'Continue in Safari or in AI Wallet');
+  assert.equal(other.title, 'Continue in Safari or in TensorPass');
   assert.equal(other.aside, undefined);
   assert.deepEqual(other.links.map(({ label, href, newTab, secondary }) => [label, href, newTab, secondary]), [
     ['Open in Safari', 'x-safari-https://shop.example/', false, false],
-    ['Open in AI Wallet', APP_URL, false, true],
+    ['Open in TensorPass', APP_URL, false, true],
   ]);
   assert.deepEqual(linkTarget(other.links[1]), {});
 });
 
-test('Safari\'s step on an iPad presenting as a Mac adds Open in AI Wallet, for Firefox, which looks the same', () => {
+test('Safari\'s step on an iPad presenting as a Mac adds Open in TensorPass, for Firefox, which looks the same', () => {
   const step = walletStep({
     kind: 'iphoneSafari', appUrl: 'https://tensorpass.app/wallet?browser=safari', appBrowserUrl: APP_URL,
   }, en);
@@ -63,15 +63,15 @@ test('Safari\'s step on an iPad presenting as a Mac adds Open in AI Wallet, for 
   assert.equal(step.aside, en.safariAlreadyAdded);
   assert.deepEqual(step.links.map(({ label, href, newTab, secondary }) => [label, href, newTab, secondary]), [
     ['Get the TensorPass app', 'https://tensorpass.app/wallet?browser=safari', true, false],
-    ['Open in AI Wallet', APP_URL, false, true],
+    ['Open in TensorPass', APP_URL, false, true],
   ]);
   assert.deepEqual(linkTarget(step.links[1]), {});
 });
 
 test('before iOS 17 another browser hands the page to the app alone', () => {
   const step = walletStep({ kind: 'iphoneBrowser', safariUrl: null, appUrl: APP_URL }, en);
-  assert.equal(step.title, 'Continue in AI Wallet');
-  assert.deepEqual(step.links.map(({ label }) => label), ['Open in AI Wallet']);
+  assert.equal(step.title, 'Continue in TensorPass');
+  assert.deepEqual(step.links.map(({ label }) => label), ['Open in TensorPass']);
 });
 
 test('Chrome on Android gets Use TensorPass, a button that hands the page to the app, and no link', () => {
