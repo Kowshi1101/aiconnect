@@ -13,6 +13,8 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { asVisitorBrowser, CORS, playFreeAnswers, SITE_KEY } from './playedGateway.ts';
 
+test.skip(({ browserName }) => browserName !== 'chromium', 'Needs Chromium headless mode with back-forward cache.');
+
 test.use({
   channel: 'chromium',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
