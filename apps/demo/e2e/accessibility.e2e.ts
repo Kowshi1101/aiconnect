@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { asVisitorBrowser, playFreeAnswers, SITE_KEY } from './playedGateway.ts';
+import { asVisitorBrowser, playFreeAnswers, playGateway, signedIn, SITE_KEY } from './playedGateway.ts';
 
 const THEMES = ['light', 'dark'];
 const LANGUAGES = ['en', 'he'];
@@ -72,9 +72,31 @@ test.describe('a visitor with the free answers', () => {
 });
 
 for (const { theme, lang } of LOOKS) {
-  test(`the page of the Web Components, ${theme}, ${lang}`, async ({ page }) => {
+  test(`the page of the Web Components, ${theme}, ${lang}`, async ({ page, context }) => {
+    await playGateway(context, { active: true });
+
+    await page.route('**/elements.html**', async (route) => {
+      const html = await (await route.fetch()).text();
+      const body = html.replace('<script src=', `<script data-site-key="${SITE_KEY}" src=`);
+      await route.fulfill({ contentType: 'text/html', body });
+    });
+
+    // First, check the connection screen as a visitor.
     await page.goto(`/elements.html?theme=${theme}&lang=${lang}`);
-    await expect(page.locator('.aic-search-input').first()).toBeVisible();
+
+    const chat = page.locator('aiconnect-chat[variant="inline"]');
+    await expect(chat.locator('.aic-connect-card')).toBeVisible();
+    await expectNoViolation(page);
+
+    // Sign in, reload, and check an answered question.
+    await signedIn(page);
+    await page.reload();
+
+    const field = chat.locator('.aic-field-input');
+    await field.fill('A calm book');
+    await field.press('Enter');
+
+    await expect(chat.locator('.aic-answer')).toContainText('Try Piranesi.');
     await expectNoViolation(page);
   });
 }
