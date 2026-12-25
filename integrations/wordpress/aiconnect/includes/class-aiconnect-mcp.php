@@ -1,8 +1,8 @@
 <?php
 /**
  * The site's MCP server, at /wp-json/aiconnect/v1/mcp: the posts and pages the public can read, as two
- * tools the visitor's model calls, with the price and stock of a WooCommerce product. It speaks MCP over
- * Streamable HTTP without sessions and answers in JSON, so it serves POST only.
+ * tools the visitor's model calls, with the price and stock of a WooCommerce product and of its variations. It
+ * speaks MCP over Streamable HTTP without sessions and answers in JSON, so it serves POST only.
  *
  * @package AIConnect
  */
@@ -128,7 +128,7 @@ final class AIConnect_Mcp {
 				'description' => sprintf(
 					'Read one post or page of this site in full, by the id search_posts returned. A text longer than %s characters comes in parts: the result then gives the length of the whole text and, until the last part, next_start, the start to give to read on.',
 					number_format( self::MAX_CONTENT )
-				),
+				) . AIConnect_WooCommerce::variations_note(),
 				'inputSchema' => array(
 					'type'       => 'object',
 					'properties' => array(
@@ -367,6 +367,10 @@ final class AIConnect_Mcp {
 		$content = self::plain_text( self::shown_content( $post ) );
 		$length  = mb_strlen( $content );
 		$entry   = self::summary( $post );
+		// A shopper's choices come once, with the first part of the text.
+		if ( 0 === $start ) {
+			$entry += AIConnect_WooCommerce::variation_fields( $post );
+		}
 		if ( $start > 0 || $length > self::MAX_CONTENT ) {
 			$entry['length'] = $length;
 		}

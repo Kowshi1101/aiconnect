@@ -63,8 +63,10 @@ product --name='Trail Runner Shoes' --regular_price=120 --sale_price=89 --manage
   --description='Lightweight trail running shoes with a grippy outsole for wet paths.'
 socks="$(product --name='Trail Runner Socks' --regular_price=15 --in_stock=false)"
 shirt="$(product --name='Trail Runner Shirt' --type=variable \
-  --attributes='[{"name":"Size","options":["S","L"],"variation":true}]')"
+  --attributes='[{"name":"Size","options":["S","M","L"],"variation":true}]')"
 wp wc product_variation create "$shirt" --user=admin --regular_price=30 --attributes='[{"name":"Size","option":"S"}]'
+wp wc product_variation create "$shirt" --user=admin --regular_price=32 --in_stock=false \
+  --attributes='[{"name":"Size","option":"M"}]'
 wp wc product_variation create "$shirt" --user=admin --regular_price=35 --attributes='[{"name":"Size","option":"L"}]'
 product --name='Trail Runner Kit' --type=grouped --grouped_products="[$cap,$socks]"
 product --name='Trail Runner Laces' --regular_price=5 --manage_stock=true --stock_quantity=2

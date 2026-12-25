@@ -75,6 +75,19 @@ test('a product gives the price and stock its page shows, and none its page hide
   expect(Object.keys(post)).toEqual(POST_FIELDS);
 });
 
+test('a variable product read in full gives each variation with its price and stock', async ({ request }) => {
+  test.skip(STOCK_FORMAT !== 'always', 'scripts/e2e.sh runs this test with the stock quantity always shown');
+  const [shirt] = await callTool(request, 'search_posts', { query: 'Trail Runner Shirt' }) as Entry[];
+  expect(shirt).not.toHaveProperty('variations');
+  const product = await callTool(request, 'get_post', { id: shirt.id }) as { variations: Entry[] };
+  expect(product.variations).toHaveLength(3);
+  expect(product.variations).toEqual(expect.arrayContaining([
+    { attributes: { Size: 'S' }, price: '$30.00', ...USD, ...IN_STOCK },
+    { attributes: { Size: 'M' }, price: '$32.00', ...USD, stock_status: 'out of stock' },
+    { attributes: { Size: 'L' }, price: '$35.00', ...USD, ...IN_STOCK },
+  ]));
+});
+
 test('the fields follow the user the request runs as, and the cookie alone signs no one in', async ({ page }) => {
   test.skip(STOCK_FORMAT !== 'always', 'scripts/e2e.sh runs this test with the stock quantity always shown');
   await page.goto(`${SITE}/wp-login.php`);
