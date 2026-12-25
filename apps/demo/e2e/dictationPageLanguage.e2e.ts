@@ -13,9 +13,9 @@ test.use({
 
 type HeardWindow = Window & { heardLanguages: string[] };
 
-// Records the language of each recognition that starts, and sets the page's language as a site's own HTML does.
-async function playPage(page: Page, pageLanguage: string) {
-  await page.addInitScript((language) => {
+// Records the language of each recognition that starts.
+async function playRecognition(page: Page) {
+  await page.addInitScript(() => {
     const heardLanguages: string[] = [];
     class PlayedRecognition {
       lang = '';
@@ -33,17 +33,20 @@ async function playPage(page: Page, pageLanguage: string) {
     Object.assign(window, {
       heardLanguages, SpeechRecognition: PlayedRecognition, webkitSpeechRecognition: PlayedRecognition,
     });
-    document.addEventListener('DOMContentLoaded', () => {
-      document.documentElement.lang = language;
-    });
-  }, pageLanguage);
+  });
 }
 
 for (const [pageLanguage, heard] of [['am', 'am-ET'], ['pt-BR', 'pt-BR'], ['en', 'en-GB']]) {
   test(`a page in ${pageLanguage} is dictated in ${heard}`, async ({ page }) => {
-    await playPage(page, pageLanguage);
+    await playRecognition(page);
     await page.goto('/?module=inline&attachments');
-    await page.getByRole('button', { name: 'Dictate' }).click();
+    const dictate = page.getByRole('button', { name: 'Dictate' });
+    await expect(dictate).toBeVisible();
+    // The demo writes its own locale in `<html lang>` as it draws, so the page's language comes after.
+    await page.evaluate((language) => {
+      document.documentElement.lang = language;
+    }, pageLanguage);
+    await dictate.click();
     await expect.poll(() => page.evaluate(() => (window as unknown as HeardWindow).heardLanguages)).toEqual([heard]);
   });
 }
