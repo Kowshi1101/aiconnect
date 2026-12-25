@@ -10,6 +10,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
+import { logInAsAdmin } from './adminLogin.ts';
 
 const SITE = 'http://localhost:5046';
 const MCP_URL = `${SITE}/wp-json/aiconnect/v1/mcp`;
@@ -192,10 +193,7 @@ test('the block writes the chat with the site\'s MCP server, return page and dev
 });
 
 test('the editor inserts the chat block and shows its settings', async ({ page }) => {
-  await page.goto(`${SITE}/wp-login.php`);
-  await page.getByLabel('Username or Email Address').fill('admin');
-  await page.getByLabel('Password', { exact: true }).fill(process.env.WP_ADMIN_PASSWORD ?? '');
-  await page.getByRole('button', { name: 'Log In' }).click();
+  await logInAsAdmin(page, SITE);
   await page.goto(`${SITE}/wp-admin/post-new.php`);
   const welcome = page.getByRole('dialog', { name: /Welcome/ });
   if (await welcome.isVisible({ timeout: 5000 }).catch(() => false)) {
