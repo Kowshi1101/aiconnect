@@ -284,10 +284,13 @@ test('a fragment, a text node and null draw as the page gives them', async ({ pa
 });
 
 test('a callback that throws, or returns anything but a node, draws nothing and the chat goes on', async ({ page }) => {
-  const errors: string[] = [];
+  const errors: Promise<string>[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error' && message.text().includes('renderToolResults')) {
-      errors.push(message.text());
+      // Firefox's console text prints an Error without its message. Read the original arguments in the page.
+      errors.push(Promise.all(message.args().map((argument) => argument.evaluate((value: unknown) => (
+        value instanceof Error ? value.message : String(value)
+      )))).then((parts) => parts.join(' ')));
     }
   });
   const chat = await openChat(page);
@@ -313,7 +316,9 @@ test('a callback that throws, or returns anything but a node, draws nothing and 
   await expect(page).not.toHaveTitle('ran');
   // Once for each turn, however many pieces its answer had.
   expect(errors).toHaveLength(2);
-  expect(errors[0]).toContain('no such book');
+  const [thrown, invalid] = await Promise.all(errors);
+  expect(thrown).toContain('no such book');
+  expect(invalid).toContain('it returned string, not a DOM node or null');
 });
 
 test('a property set before the script loads draws the cards', async ({ page }) => {

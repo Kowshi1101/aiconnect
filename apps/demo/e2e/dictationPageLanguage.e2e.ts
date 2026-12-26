@@ -1,15 +1,12 @@
 // The language the browser's speech recognition hears on a page in a language the modules do not ship, whose
 // `<html lang>` names it, and on a page in one of theirs. The recognition is played and keeps the language it was
-// given, on Chromium's fake microphone.
+// given, on the test microphone.
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './microphoneTest.ts';
 import type { Page } from '@playwright/test';
 
-test.use({
-  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
-  permissions: ['microphone'],
-  locale: 'en-GB',
-});
+test.use({ locale: 'en-GB' });
 
 type HeardWindow = Window & { heardLanguages: string[] };
 

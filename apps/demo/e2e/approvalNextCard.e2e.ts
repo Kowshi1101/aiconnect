@@ -22,7 +22,8 @@ const ORDERS = [
 // The middle of the card's Approve, once it takes a click.
 async function approveMiddle(card: Locator) {
   const approve = card.getByRole('button', { name: 'Approve', exact: true });
-  await expect(approve).toBeEnabled();
+  // A coordinate click needs a visible, stable button that receives events, not just an enabled one.
+  await approve.click({ trial: true });
   const { x, y, width, height } = (await approve.boundingBox())!;
   return { x: x + width / 2, y: y + height / 2 };
 }
