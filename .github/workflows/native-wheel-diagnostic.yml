@@ -1,0 +1,43 @@
+# This workflow belongs on the fork's diagnostic branch only; it does not replace normal CI.
+name: Firefox native wheel diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa/883-native-wheel-diagnostic]
+permissions:
+  contents: read
+jobs:
+  wheel:
+    name: Headed Firefox / ${{ matrix.input }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [playwright, x11]
+    env:
+      MOZ_ENABLE_WAYLAND: '0'
+      AICONNECT_X11_WHEEL: ${{ matrix.input == 'x11' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx --no playwright install --with-deps firefox
+      - run: sudo apt-get install -y --no-install-recommends xdotool xvfb
+      - run: npm run build -w packages
+      - name: Exercise the unchanged wheel assertions in a headed browser
+        run: >-
+          xvfb-run -a -s '-screen 0 1920x1080x24'
+          npm run e2e -w @tensorpass/demo -- --project=firefox --headed --workers=1
+          wheelOverChat.e2e.ts nativeWheelControl.e2e.ts
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firefox-wheel-${{ matrix.input }}
+          path: apps/demo/test-results
+          retention-days: 7

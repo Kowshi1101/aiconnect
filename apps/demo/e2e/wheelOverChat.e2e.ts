@@ -6,6 +6,7 @@
 
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { wheelUp } from './nativeWheelInput.ts';
 
 const LONG_TEXT = Array.from({ length: 60 }, (_, line) => `Line ${line + 1}`).join('\n\n');
 
@@ -50,7 +51,7 @@ async function wheelUpFromBottom(page: Page, box: Locator) {
   await box.hover();
   const bottom = await scrollY(page);
   expect(bottom).toBeGreaterThan(0);
-  await page.mouse.wheel(0, -300);
+  await wheelUp(page, box);
   return bottom;
 }
 
